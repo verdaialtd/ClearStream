@@ -186,6 +186,14 @@ html[data-theme=dark] tr.pick:hover td { background: #1f2c36; }
 html[data-theme=dark] .modal, html[data-theme=dark] footer.credit, html[data-theme=dark] .report, html[data-theme=dark] .auth-hero { background: var(--card); }
 html[data-theme=dark] .pill.neutral, html[data-theme=dark] .pill.sample { background: #26323d; color: var(--muted); }
 
+.bars { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.barrow { display: grid; grid-template-columns: 170px 1fr 70px; align-items: center; gap: 8px; font-size: 13px; }
+.bartrack { background: var(--line); border-radius: 6px; height: 14px; overflow: hidden; }
+.barfill { display: block; height: 100%; border-radius: 6px; }
+.barnum { text-align: right; font-weight: 700; }
+.ussd { background: #111c24; color: #d7f2e0; padding: 12px; border-radius: 8px; font-size: 13px; line-height: 1.5; overflow-x: auto; }
+.rdchart { width: 100%; height: auto; color: var(--ink, #223); }
+
 #flash { display: none; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c2630; color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 20; max-width: 90%; }
 </style>
 </head>
@@ -588,8 +596,8 @@ function user() {
   return { role: a.role, name: a.name, position: a.position, staff: a.staff, op: a.op };
 }
 var TABS = {
-  operator: [['dashboard', 'Live dashboard'], ['sdg', 'Sustainability and SDGs'], ['lab', 'Monitoring results'], ['field', 'Field mode'], ['ai', 'AI insights'], ['twin', 'Site twin'], ['sensors', 'Sensors'], ['actions', 'Actions'], ['monthly', 'Monthly report'], ['docs', 'Reports'], ['incidents', 'Incidents'], ['notices', 'Notices'], ['schedule', 'Sampling schedule'], ['licence', 'Licence'], ['limits', 'Limit register'], ['report', 'Compliance report'], ['outbox', 'Alerts outbox'], ['log', 'Activity log']],
-  inspector: [['map', 'Map'], ['overview', 'Overview'], ['actions', 'Actions'], ['lab', 'Monitoring results'], ['field', 'Field mode'], ['ai', 'AI insights'], ['twin', 'Site twin'], ['sensors', 'Sensors'], ['monthly', 'Monthly report'], ['sdg', 'Sustainability and SDGs'], ['docs', 'Reports'], ['inspections', 'Inspections'], ['notices', 'Notices'], ['incidents', 'Incidents'], ['complaints', 'Complaints'], ['schedule', 'Sampling schedule'], ['licence', 'Licences'], ['limits', 'Limit register'], ['report', 'Compliance report'], ['outbox', 'Alerts outbox'], ['log', 'Activity log']],
+  operator: [['dashboard', 'Live dashboard'], ['impact', 'Impact dashboard'], ['readings', 'My readings'], ['climate', 'Climate risk'], ['alerts', 'Community alerts'], ['modelcard', 'Model card and evidence'], ['sdg', 'Sustainability and SDGs'], ['lab', 'Monitoring results'], ['field', 'Field mode'], ['ai', 'AI insights'], ['twin', 'Site twin'], ['sensors', 'Sensors'], ['actions', 'Actions'], ['monthly', 'Monthly report'], ['docs', 'Reports'], ['incidents', 'Incidents'], ['notices', 'Notices'], ['schedule', 'Sampling schedule'], ['licence', 'Licence'], ['limits', 'Limit register'], ['report', 'Compliance report'], ['outbox', 'Alerts outbox'], ['log', 'Activity log']],
+  inspector: [['map', 'Map'], ['overview', 'Overview'], ['actions', 'Actions'], ['lab', 'Monitoring results'], ['field', 'Field mode'], ['ai', 'AI insights'], ['twin', 'Site twin'], ['sensors', 'Sensors'], ['monthly', 'Monthly report'], ['impact', 'Impact dashboard'], ['readings', 'My readings'], ['climate', 'Climate risk'], ['alerts', 'Community alerts'], ['modelcard', 'Model card and evidence'], ['sdg', 'Sustainability and SDGs'], ['docs', 'Reports'], ['inspections', 'Inspections'], ['notices', 'Notices'], ['incidents', 'Incidents'], ['complaints', 'Complaints'], ['schedule', 'Sampling schedule'], ['licence', 'Licences'], ['limits', 'Limit register'], ['report', 'Compliance report'], ['outbox', 'Alerts outbox'], ['log', 'Activity log']],
   community: [['concern', 'Report a concern']]
 };
 
@@ -2131,7 +2139,7 @@ var SDGS = [
   { n: 6, col: '#26BDE2', name: 'Clean water and sanitation', tg: '6.3, 6.6', how: 'Continuous pH, conductivity and turbidity at effluent outlets, laboratory metal results against licence limits, and early warning before a breach reaches the river.' },
   { n: 3, col: '#4C9F38', name: 'Good health and well-being', tg: '3.9', how: 'Community pollution reports in local languages, alerts for water used for drinking and irrigation, and a public compliance status page.' },
   { n: 12, col: '#BF8B2E', name: 'Responsible consumption and production', tg: '12.4', how: 'Effluent limits, tailings dam freeboard, monthly and quarterly reports, notices and tracked corrective actions.' },
-  { n: 13, col: '#3F7E44', name: 'Climate action', tg: '13.1', how: 'Early warning of spill and overflow events during heavy rain, with a time stamped record for response and learning.' },
+  { n: 13, col: '#3F7E44', name: 'Climate action', tg: '13.1', how: 'Rainfall linked alert rule, climate risk index and catchment resilience score that warn of spill and overflow risk during heavy rain, with a time stamped record for response and adaptation planning.' },
   { n: 15, col: '#56C02B', name: 'Life on land', tg: '15.1', how: 'Protection of river catchments and freshwater habitats through incident records, downstream checks and open results for researchers.' },
   { n: 9, col: '#FD6925', name: 'Industry, innovation and infrastructure', tg: '9.5', how: 'Locally trained AI, an open sensor interface and a sensor approval chain that local innovators and hubs can build on.' },
   { n: 4, col: '#C5192D', name: 'Quality education', tg: '4.4', how: 'Student placements, the Living Lab and training material. Tracked at project level, not measured inside this prototype.', project: true },
@@ -2230,8 +2238,9 @@ R.sdg = function () {
 function riverOp() { if (ui.role === 'operator') { return ui.op; } if (ui.focus) { return ui.focus; } return OPERATORS[Math.floor(now() / 8000) % OPERATORS.length].id; }
 function tickerText() {
   var ops = scopeOps(), list = S.items.filter(function (it) { return it.status !== 'Closed' && ops.indexOf(it.op) >= 0; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 8);
-  if (!list.length) { return 'No open alerts. All monitored mines are clear.'; }
-  return list.map(function (it) { return opName(it.op) + ': ' + (it.level || 'Item') + ', ' + String(it.text || '').slice(0, 80); }).join('     |     ');
+  var cl = typeof climateTicker === 'function' ? climateTicker() : [];
+  if (!list.length && !cl.length) { return 'No open alerts. All monitored mines are clear.'; }
+  return cl.concat(list.map(function (it) { return opName(it.op) + ': ' + (it.level || 'Item') + ', ' + String(it.text || '').slice(0, 80); })).join('     |     ');
 }
 function riverUpdate() {
   var el = $('river'), acct = currentAccount();
@@ -2297,6 +2306,377 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') { tourClose(); return; }
   if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('data-map-op')) { e.preventDefault(); ui.mapSel = e.target.getAttribute('data-map-op'); render(); }
 });
+
+/* ---------------- climate risk, catchment resilience and rainfall linked alert rule ----------------
+   Rainfall values are demonstration values, not a forecast. A live rainfall feed can replace rainFor() later.
+   Outputs are indicative only and never create compliance actions on their own. */
+var CLIMATE = {
+  heavyRainMm: 40,        /* three day rainfall that makes a spill or overflow more likely */
+  veryHeavyMm: 80,
+  freeboardFactor: 1.3,   /* freeboard below this multiple of the limit counts as low */
+  drySpellDays: 14,
+  ecWatch: 0.85,          /* conductivity ratio to its limit that counts as high during a dry spell */
+  weights: { limits: 0.4, freeboard: 0.3, warnings: 0.2, rain: 0.1 }
+};
+function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+function hashStr(s) { var h = 7; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) % 1000003; } return h; }
+/* Demonstration rainfall: the same value for the same mine on the same day, higher for mines with more stress. */
+var RAIN = { live: false, cache: {}, pending: {} };
+try { RAIN.live = localStorage.getItem('clearstream-liverain') === '1'; } catch (e) { /* ignore */ }
+function rainLoad(opId) {
+  var o = opById(opId); if (!RAIN.live || !o || o.lat == null || RAIN.pending[opId] || (RAIN.cache[opId] && now() - RAIN.cache[opId].at < 3 * 3600000)) { return; }
+  RAIN.pending[opId] = true;
+  var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + o.lat + '&longitude=' + o.lon + '&daily=precipitation_sum&past_days=14&forecast_days=3&timezone=Africa%2FLusaka';
+  fetch(u).then(function (r) { if (!r.ok) { throw new Error('rain'); } return r.json(); }).then(function (j) {
+    var v = (j.daily && j.daily.precipitation_sum) || [], past = v.slice(0, 14).map(function (x) { return x || 0; }), next = v.slice(14, 17).map(function (x) { return x || 0; }), dry = 0;
+    for (var i = past.length - 1; i >= 0 && past[i] < 1; i--) { dry++; }
+    RAIN.cache[opId] = { at: now(), rain3: Math.round(next.reduce(function (a, b) { return a + b; }, 0)), rain7: Math.round(past.slice(-7).reduce(function (a, b) { return a + b; }, 0)), dry: dry };
+  }).catch(function () { RAIN.cache[opId] = { at: now() - 2.5 * 3600000, fail: true }; }).then(function () { RAIN.pending[opId] = false; if (ui.tab === 'climate' || ui.tab === 'impact') { render(); } });
+}
+function rainSource(opId) { return RAIN.live && RAIN.cache[opId] && !RAIN.cache[opId].fail && RAIN.cache[opId].rain3 !== undefined ? 'Live rainfall from Open-Meteo' : 'Demonstration rainfall'; }
+function rainFor(opId) {
+  rainLoad(opId); if (RAIN.live && RAIN.cache[opId] && !RAIN.cache[opId].fail && RAIN.cache[opId].rain3 !== undefined) { return RAIN.cache[opId]; }
+  var o = opById(opId), day = Math.floor(now() / DAY), m = new Date(now()).getMonth(), wet = (m >= 10 || m <= 3) ? 1 : 0.25;
+  var h = hashStr(opId + ':' + day), r = (h % 1000) / 1000, stress = o && o.stress ? o.stress : 0.2;
+  var rain3 = Math.round(wet * (15 + 90 * clamp(r * 0.6 + stress * 0.7, 0, 1)));
+  var rain7 = Math.round(rain3 * (1.4 + (h % 7) / 10));
+  var dry = wet > 0.5 ? (h % 5) : 10 + (h % 14);
+  return { rain3: rain3, rain7: rain7, dry: dry };
+}
+function freeboardOf(opId) {
+  var s = series[skey(opId, 'dam', 'free')], p = param('free'); if (!s || !s.values.length || !p) { return null; }
+  var v = s.values[s.values.length - 1]; return { v: v, min: p.min, ratio: p.min ? v / p.min : 2, p: p };
+}
+function ecRatio(opId) {
+  var s = series[skey(opId, 'out', 'ec')], p = param('ec'); if (!s || !s.values.length || !p) { return 0; }
+  return ratioOf(p, s.values[s.values.length - 1]);
+}
+/* Rainfall linked alert rule. Returns level clear, watch or alert with the reasons. */
+function climateRule(opId) {
+  var rn = rainFor(opId), fb = freeboardOf(opId), st = opStats(opId), why = [], level = 'clear';
+  var lowFree = fb && fb.ratio < CLIMATE.freeboardFactor, openRisk = (st.warn + st.breach) > 0;
+  if (rn.rain3 >= CLIMATE.heavyRainMm && (lowFree || openRisk)) { level = 'alert'; why.push('Heavy rain of ' + rn.rain3 + ' mm in three days with ' + (lowFree ? 'low dam freeboard' : 'an open warning or breach')); }
+  else if (rn.rain3 >= CLIMATE.veryHeavyMm) { level = 'watch'; why.push('Very heavy rain of ' + rn.rain3 + ' mm in three days'); }
+  else if (rn.rain3 >= CLIMATE.heavyRainMm) { level = 'watch'; why.push('Heavy rain of ' + rn.rain3 + ' mm in three days'); }
+  if (rn.dry >= CLIMATE.drySpellDays && ecRatio(opId) >= CLIMATE.ecWatch) { if (level === 'clear') { level = 'watch'; } why.push('Dry spell of ' + rn.dry + ' days with conductivity near its limit'); }
+  return { level: level, why: why, rain: rn, free: fb, stats: st };
+}
+function climateRisk(opId) {
+  var c = climateRule(opId), fb = c.free, rainPart = clamp(c.rain.rain3 / 100, 0, 1) * 40, freePart = fb ? clamp((2 - fb.ratio), 0, 1) * 30 : 0, itemPart = clamp(c.stats.warn + c.stats.breach, 0, 4) / 4 * 20, dryPart = (c.rain.dry >= CLIMATE.drySpellDays && ecRatio(opId) >= CLIMATE.ecWatch) ? 10 : 0;
+  return Math.round(rainPart + freePart + itemPart + dryPart);
+}
+function resilienceOf(opId) {
+  var w = CLIMATE.weights, fb = freeboardOf(opId), c = climateRule(opId);
+  var limits = score(opId), free = fb ? clamp((fb.ratio - 1) / 1 * 100, 0, 100) : 50, warn = 100 - clamp(c.stats.warn + c.stats.breach, 0, 4) * 25, rain = 100 - clamp(c.rain.rain3, 0, 100);
+  return Math.round(w.limits * limits + w.freeboard * free + w.warnings * warn + w.rain * rain);
+}
+function catchmentsOf(ops) {
+  var m = {}; ops.forEach(function (id) { var r = opById(id).river || 'Catchment'; (m[r] = m[r] || []).push(id); }); return m;
+}
+function climateTicker() {
+  return scopeOps().map(function (id) { var c = climateRule(id); return c.level === 'alert' ? opName(id) + ': Climate alert, ' + c.why[0] : ''; }).filter(Boolean);
+}
+R.climate = function () {
+  var ops = scopeOps(), h = '<h2 class="page">Climate risk and resilience</h2><div class="note"><label><input type="checkbox" id="rain-live"' + (RAIN.live ? ' checked' : '') + '> Use live rainfall from Open-Meteo when online</label> <span class="small muted">Sends each mine\'s coordinates to open-meteo.com, a free weather service. Off by default. Rainfall source now: ' + esc(rainSource(ops[0])) + '.</span></div><p class="lead">Heavy rain after a recent exceedance, or with low tailings dam freeboard, raises the risk of a spill or overflow. Long dry spells concentrate effluent. ClearStream joins rainfall to the readings already collected and shows a resilience score for each river catchment. Rainfall values are demonstration values unless live rainfall is switched on, are not a forecast, and every output is indicative only.</p>';
+  h += '<div class="card"><h3>Rainfall linked alert rule</h3><table class="tbl"><thead><tr><th>Mine</th><th>Rain, next 3 days</th><th>Rain, last 7 days</th><th>Dry days</th><th>Dam freeboard</th><th>Open warnings</th><th>Level</th><th>Reason</th></tr></thead><tbody>';
+  ops.forEach(function (id) {
+    var c = climateRule(id), pl = c.level === 'alert' ? pill('Climate alert', 'bad') : c.level === 'watch' ? pill('Watch', 'warn') : pill('Clear', 'ok');
+    h += '<tr><td>' + esc(opName(id)) + '</td><td>' + c.rain.rain3 + ' mm</td><td>' + c.rain.rain7 + ' mm</td><td>' + c.rain.dry + '</td><td>' + (c.free ? esc(fmtVal(c.free.p, c.free.v)) : 'No data') + '</td><td>' + (c.stats.warn + c.stats.breach) + '</td><td>' + pl + '</td><td>' + esc(c.why.join('; ') || 'No rainfall linked risk') + '</td></tr>';
+  });
+  h += '</tbody></table><p class="small muted mt">Alert: three day rain of at least ' + CLIMATE.heavyRainMm + ' mm with freeboard below ' + CLIMATE.freeboardFactor + ' times the limit or an open early warning or limit breach. Watch: very heavy rain of at least ' + CLIMATE.veryHeavyMm + ' mm, heavy rain without a second factor, or a dry spell of ' + CLIMATE.drySpellDays + ' days with conductivity near its limit.</p></div>';
+  h += '<div class="card"><h3>Climate risk index per mine</h3><div class="snap">';
+  ops.forEach(function (id) { var r = climateRisk(id), st = r >= 60 ? 'bad' : r >= 35 ? 'warn' : 'ok'; h += '<div class="snapcell ' + st + '"><b>' + esc(opName(id)) + '</b><span>' + r + ' of 100</span></div>'; });
+  h += '</div><p class="small muted mt">Index from 0 to 100: 40 points for three day rainfall, 30 for low freeboard, 20 for open warnings and breaches, 10 for a dry spell with high conductivity. Higher means more climate related risk.</p></div>';
+  var cm = catchmentsOf(ops);
+  h += '<div class="card"><h3>Catchment resilience score</h3><div class="sdggrid">';
+  Object.keys(cm).forEach(function (name) {
+    var ids = cm[name], sc = Math.round(ids.reduce(function (a, id) { return a + resilienceOf(id); }, 0) / ids.length), st = sc >= 75 ? 'ok' : sc >= 55 ? 'warn' : 'bad';
+    h += '<div class="sdgcard"><div class="sdgtile" style="background:' + (st === 'ok' ? '#2e7d32' : st === 'warn' ? '#b26a00' : '#c62828') + '"><span>' + sc + '</span></div><div class="sdgbody"><h3>' + esc(name) + '</h3><div class="small muted">' + ids.map(function (id) { return esc(opName(id)) + ' ' + resilienceOf(id); }).join(', ') + '</div><p>' + (st === 'ok' ? 'Good capacity to absorb heavy rain without a breach.' : st === 'warn' ? 'Moderate capacity. Watch freeboard and open warnings before the next storm.' : 'Low capacity. Act on open warnings and freeboard before the next heavy rain.') + '</p></div></div>';
+  });
+  h += '</div><p class="small muted mt">Resilience score from 0 to 100: ' + Math.round(CLIMATE.weights.limits * 100) + ' percent readings within limits, ' + Math.round(CLIMATE.weights.freeboard * 100) + ' percent dam freeboard margin, ' + Math.round(CLIMATE.weights.warnings * 100) + ' percent absence of open warnings, ' + Math.round(CLIMATE.weights.rain * 100) + ' percent low rain exposure. It supports climate adaptation planning and reporting toward SDG 13.1 and is not a certified assessment.</p></div>';
+  return h;
+};
+
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'rain-live') { RAIN.live = !!e.target.checked; try { localStorage.setItem('clearstream-liverain', RAIN.live ? '1' : '0'); } catch (x) { /* ignore */ } RAIN.cache = {}; render(); }
+});
+
+/* ---------------- import, enter and analyse real readings; WHO guideline benchmark ----------------
+   Readings are kept in this browser only (S.readings) until the backend is connected.
+   Do not enter personal data. Outputs are indicative and never create compliance actions on their own. */
+var WHO = {
+  as: { v: 0.01, note: 'provisional guideline value' },
+  cd: { v: 0.003, note: 'health based' },
+  pb: { v: 0.01, note: 'health based' },
+  cu: { v: 2, note: 'health based' },
+  mn: { v: 0.08, note: 'health based, 2022 update' }
+};
+var WHO_SRC = 'World Health Organization, Guidelines for drinking-water quality, fourth edition incorporating the first and second addenda (2022). WHO sets no health based value for pH, conductivity, turbidity, iron, zinc, sulphate or cobalt. Check each value against the current edition before relying on it.';
+var RD_ALIAS = { date: 'date', time: 'date', datetime: 'date', sampled: 'date', mine: 'mine', operator: 'mine', site: 'mine', point: 'point', location: 'point', parameter: 'parameter', param: 'parameter', determinand: 'parameter', value: 'value', result: 'value', reading: 'value', source: 'source', method: 'source', type: 'source', note: 'note', notes: 'note', comment: 'note' };
+var RD_TOL = { ph: [0.2, 'abs'], ec: [0.1, 'rel'], turb: [0.15, 'rel'] };
+function rdSplit(line, d) {
+  var out = [], cur = '', q = false;
+  for (var i = 0; i < line.length; i++) {
+    var c = line[i];
+    if (q) { if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') { q = false; } else { cur += c; } }
+    else if (c === '"') { q = true; } else if (c === d) { out.push(cur); cur = ''; } else { cur += c; }
+  }
+  out.push(cur); return out.map(function (x) { return x.trim(); });
+}
+function rdDate(v) {
+  if (!v) { return null; }
+  var m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})(?:[ T](\d{1,2}):(\d{2}))?$/.exec(v);
+  if (m) { var t = new Date(+m[3], +m[2] - 1, +m[1], m[4] ? +m[4] : 12, m[5] ? +m[5] : 0).getTime(); return isNaN(t) ? null : t; }
+  var t2 = Date.parse(v.length === 10 ? v + 'T12:00' : v.replace(' ', 'T')); return isNaN(t2) ? null : t2;
+}
+function rdMine(v, fallback) {
+  if (!v) { return fallback; }
+  var k = v.toLowerCase().replace(/^demo mine\s*/, '').trim();
+  for (var i = 0; i < OPERATORS.length; i++) { if (OPERATORS[i].id === k || OPERATORS[i].name.toLowerCase() === v.toLowerCase()) { return OPERATORS[i].id; } }
+  return S.sites && S.sites.filter(function (s) { return s.id === v || String(s.name).toLowerCase() === v.toLowerCase(); }).length ? v : null;
+}
+function rdPoint(v) {
+  if (!v) { return 'out'; }
+  var k = v.toLowerCase();
+  for (var i = 0; i < POINTS.length; i++) { if (POINTS[i].id === k || POINTS[i].code.toLowerCase() === k || POINTS[i].name.toLowerCase() === k) { return POINTS[i].id; } }
+  return null;
+}
+function rdParam(v) {
+  if (!v) { return null; }
+  var k = v.toLowerCase().replace(/\s*\(.*\)$/, '').trim(), alias = { conductivity: 'ec', 'electrical conductivity': 'ec', turbidity: 'turb', freeboard: 'free', 'dam freeboard': 'free', copper: 'cu', cobalt: 'co', manganese: 'mn', zinc: 'zn', iron: 'fe', lead: 'pb', cadmium: 'cd', arsenic: 'as', sulphate: 'so4', sulfate: 'so4', tss: 'tss' };
+  if (alias[k]) { k = alias[k]; }
+  for (var i = 0; i < S.params.length; i++) { if (S.params[i].id === k || S.params[i].label.toLowerCase() === k) { return S.params[i].id; } }
+  return null;
+}
+function rdSource(v) { var k = String(v || '').toLowerCase(); return /lab/.test(k) ? 'Laboratory' : /probe|logger|sensor/.test(k) ? 'Probe' : 'Handheld'; }
+function rdNum(v) { if (v == null || v === '') { return NaN; } var s = String(v).trim(); if (/^-?\d+,\d+$/.test(s)) { s = s.replace(',', '.'); } return /^-?\d*\.?\d+(e-?\d+)?$/i.test(s) ? parseFloat(s) : NaN; }
+/* Returns { rows, errors } from CSV text. mineFixed forces the mine for operator accounts. */
+function rdParse(text, mineFixed) {
+  var lines = String(text || '').replace(/\r/g, '').split('\n').filter(function (l) { return l.trim(); }), rows = [], errors = [];
+  if (!lines.length) { return { rows: rows, errors: ['No text to read.'] }; }
+  var d = lines[0].indexOf('\t') >= 0 ? '\t' : (lines[0].split(';').length > lines[0].split(',').length ? ';' : ',');
+  var head = rdSplit(lines[0], d).map(function (h) { return RD_ALIAS[h.toLowerCase().replace(/[^a-z ]/g, '').trim()] || ''; });
+  ['date', 'parameter', 'value'].forEach(function (k) { if (head.indexOf(k) < 0) { errors.push('The header row needs a column named ' + k + '.'); } });
+  if (errors.length) { return { rows: rows, errors: errors }; }
+  for (var i = 1; i < lines.length; i++) {
+    var c = rdSplit(lines[i], d), r = {}; head.forEach(function (k, j) { if (k) { r[k] = c[j]; } });
+    var t = rdDate(r.date), op = mineFixed || rdMine(r.mine, ui.rd.op), pt = rdPoint(r.point), pm = rdParam(r.parameter), v = rdNum(r.value), bad = [];
+    if (t === null) { bad.push('date'); } else if (t > now() + DAY) { bad.push('date in the future'); }
+    if (!op) { bad.push('mine'); } if (!pt) { bad.push('point'); } if (!pm) { bad.push('parameter'); } if (isNaN(v)) { bad.push('value'); }
+    if (pm === 'ph' && !isNaN(v) && (v < 0 || v > 14)) { bad.push('pH outside 0 to 14'); }
+    if (bad.length) { errors.push('Row ' + (i + 1) + ': check ' + bad.join(', ')); } else { rows.push({ t: t, op: op, point: pt, pm: pm, v: v, src: rdSource(r.source), note: String(r.note || '').slice(0, 120) }); }
+  }
+  return { rows: rows, errors: errors };
+}
+function rdStore() { if (!S.readings) { S.readings = []; } return S.readings; }
+function rdAdd(rows) {
+  var list = rdStore(), by = currentAccount() ? currentAccount().name : '', seen = {};
+  list.forEach(function (r) { seen[r.t + '|' + r.op + '|' + r.point + '|' + r.pm + '|' + r.src] = true; });
+  var added = 0, dup = 0;
+  rows.forEach(function (r) { var k = r.t + '|' + r.op + '|' + r.point + '|' + r.pm + '|' + r.src; if (seen[k]) { dup++; return; } seen[k] = true; r.by = by; r.at = now(); list.push(r); added++; });
+  if (list.length > 20000) { list.splice(0, list.length - 20000); }
+  save(); return { added: added, dup: dup };
+}
+function rdMean(a) { var s = 0; a.forEach(function (x) { s += x; }); return a.length ? s / a.length : 0; }
+function rdSd(a) { if (a.length < 2) { return 0; } var m = rdMean(a), s = 0; a.forEach(function (x) { s += (x - m) * (x - m); }); return Math.sqrt(s / (a.length - 1)); }
+function rdSlope(rs) { if (rs.length < 3) { return null; } var x = rs.map(function (r) { return r.t / DAY; }), y = rs.map(function (r) { return r.v; }), mx = rdMean(x), my = rdMean(y), n = 0, d = 0; for (var i = 0; i < x.length; i++) { n += (x[i] - mx) * (y[i] - my); d += (x[i] - mx) * (x[i] - mx); } return d ? n / d : null; }
+function rdPairs(op, pm) {
+  var all = rdStore().filter(function (r) { return r.op === op && r.pm === pm; }), labs = all.filter(function (r) { return r.src === 'Laboratory'; }), field = all.filter(function (r) { return r.src !== 'Laboratory'; }), out = [];
+  labs.forEach(function (l) {
+    var best = null; field.forEach(function (f) { if (f.point === l.point && Math.abs(f.t - l.t) <= DAY && (!best || Math.abs(f.t - l.t) < Math.abs(best.t - l.t))) { best = f; } });
+    if (best) { out.push({ t: l.t, point: l.point, field: best.v, lab: l.v }); }
+  });
+  return out;
+}
+function rdPairStats(pairs, pm) {
+  var n = pairs.length; if (!n) { return null; }
+  var d = pairs.map(function (p) { return p.field - p.lab; }), bias = rdMean(d), mae = rdMean(d.map(Math.abs)), rmse = Math.sqrt(rdMean(d.map(function (x) { return x * x; })));
+  var fx = pairs.map(function (p) { return p.field; }), lx = pairs.map(function (p) { return p.lab; }), mf = rdMean(fx), ml = rdMean(lx), sf = 0, sl = 0, sp = 0;
+  for (var i = 0; i < n; i++) { sf += (fx[i] - mf) * (fx[i] - mf); sl += (lx[i] - ml) * (lx[i] - ml); sp += (fx[i] - mf) * (lx[i] - ml); }
+  var tol = RD_TOL[pm] || [0.15, 'rel'], ok = pairs.filter(function (p) { return tol[1] === 'abs' ? Math.abs(p.field - p.lab) <= tol[0] : Math.abs(p.field - p.lab) <= tol[0] * Math.abs(p.lab || 1); }).length;
+  return { n: n, bias: bias, mae: mae, rmse: rmse, r: sf && sl ? sp / Math.sqrt(sf * sl) : null, within: Math.round(100 * ok / n), tol: tol };
+}
+function rdChart(rows, p, op) {
+  var W = 680, H = 230, L = 46, B = 26, T = 10, R2 = 10;
+  if (rows.length < 2) { return '<p class="small muted">Add at least two readings to draw the trend.</p>'; }
+  var lim = pfor(p, op), who = WHO[p.id] ? WHO[p.id].v : null, xs = rows.map(function (r) { return r.t; }), ys = rows.map(function (r) { return r.v; });
+  var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+  [lim.min, lim.max, who].forEach(function (x) { if (x !== null && x !== undefined) { lo = Math.min(lo, x); hi = Math.max(hi, x); } });
+  var pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad;
+  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), sx = function (t) { return L + (x1 === x0 ? 0.5 : (t - x0) / (x1 - x0)) * (W - L - R2); }, sy = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+  var s = '<svg class="rdchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Trend of ' + esc(p.label) + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R2) + '" height="' + (H - T - B) + '" fill="none" stroke="currentColor" opacity="0.2"/>';
+  for (var g = 0; g <= 4; g++) { var gv = lo + (hi - lo) * g / 4; s += '<text x="' + (L - 6) + '" y="' + (sy(gv) + 4) + '" text-anchor="end" font-size="10" fill="currentColor">' + gv.toFixed(p.dec > 2 ? 2 : p.dec) + '</text>'; }
+  s += '<text x="' + L + '" y="' + (H - 8) + '" font-size="10" fill="currentColor">' + esc(fdate(x0)) + '</text><text x="' + (W - R2) + '" y="' + (H - 8) + '" text-anchor="end" font-size="10" fill="currentColor">' + esc(fdate(x1)) + '</text>';
+  [[lim.min, '#c62828', '6 4', 'licence minimum'], [lim.max, '#c62828', '6 4', 'licence maximum'], [who, '#b26a00', '2 3', 'WHO guideline']].forEach(function (l) { if (l[0] !== null && l[0] !== undefined) { s += '<line x1="' + L + '" x2="' + (W - R2) + '" y1="' + sy(l[0]) + '" y2="' + sy(l[0]) + '" stroke="' + l[1] + '" stroke-dasharray="' + l[2] + '" stroke-width="1.4"><title>' + l[3] + '</title></line>'; } });
+  var sorted = rows.slice().sort(function (a, b) { return a.t - b.t; });
+  s += '<polyline fill="none" stroke="#1a7f9c" stroke-width="1.8" points="' + sorted.map(function (r) { return sx(r.t).toFixed(1) + ',' + sy(r.v).toFixed(1); }).join(' ') + '"/>';
+  sorted.forEach(function (r) { s += '<circle cx="' + sx(r.t).toFixed(1) + '" cy="' + sy(r.v).toFixed(1) + '" r="' + (r.src === 'Laboratory' ? 4 : 3) + '" fill="' + (r.src === 'Laboratory' ? '#7b3fa0' : '#1a7f9c') + '"><title>' + esc(fdate(r.t) + ', ' + r.v + ', ' + r.src) + '</title></circle>'; });
+  return s + '</svg><p class="small muted">Solid line: readings. Dark purple dots: laboratory results. Red dashed: licence limit. Amber dotted: WHO drinking water guideline value, a reference only.</p>';
+}
+function whoText(pid) { var w = WHO[pid]; return w ? w.v + ' (' + w.note + ')' : 'No WHO health based value'; }
+R.readings = function () {
+  if (!ui.rd) { ui.rd = { op: ui.role === 'operator' ? ui.op : (OPERATORS[2] || OPERATORS[0]).id, pm: 'ph', pt: '' }; }
+  if (ui.role === 'operator') { ui.rd.op = ui.op; }
+  var rd = ui.rd, list = rdStore(), mineRows = list.filter(function (r) { return r.op === rd.op; });
+  var h = '<h2 class="page">My readings: import, enter and analyse</h2><div class="note"><b>Stays in this browser.</b> Readings you enter or import are stored only in this browser until the backend is connected. Enter water readings only, never personal data. Results are indicative and do not create compliance actions.</div>';
+  h += '<div class="two"><div class="card"><h3>Enter a reading</h3><form id="rd-manual">';
+  if (ui.role === 'inspector') { h += row('Mine', '<select name="mine">' + OPERATORS.map(function (o) { return '<option value="' + o.id + '"' + (o.id === rd.op ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join('') + '</select>'); }
+  h += row('Date and time', '<input type="datetime-local" name="when" required value="' + isoLocal(now()) + '">') + row('Point', '<select name="point">' + POINTS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === 'str' ? ' selected' : '') + '>' + esc(p.code + ' ' + p.name) + '</option>'; }).join('') + '</select>') +
+    row('Source', '<select name="src"><option>Handheld</option><option>Probe</option><option>Laboratory</option></select>') +
+    '<div class="form-grid">' + ['ph', 'ec', 'turb'].map(function (id) { var p = param(id); return row(p.label + (p.unit ? ' (' + p.unit + ')' : ''), '<input type="text" inputmode="decimal" name="v_' + id + '" placeholder="leave blank if not measured">'); }).join('') + '</div>' +
+    row('Another parameter', '<div class="form-grid"><select name="xp"><option value="">None</option>' + S.params.filter(function (p) { return ['ph', 'ec', 'turb'].indexOf(p.id) < 0; }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.label) + '</option>'; }).join('') + '</select><input type="text" inputmode="decimal" name="xv" placeholder="value"></div>') +
+    '<div class="err" id="rd-err"></div><div class="form-actions"><button class="btn" type="submit">Save reading</button></div></form></div>';
+  h += '<div class="card"><h3>Upload or paste a file</h3><p class="small muted">Columns: date, mine, point, parameter, value, source, note. Only date, parameter and value are required. Point is dam, out or str, or its code. Source is handheld, probe or laboratory. Dates as 2027-01-04 or 04/01/2027.</p><div class="bar"><button class="btn alt" type="button" data-rd="template">Download template</button><label class="btn alt" style="display:inline-block">Choose a file <input type="file" id="rd-file" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none"></label></div><form id="rd-paste"><textarea name="csv" rows="6" placeholder="date,mine,point,parameter,value,source&#10;2027-01-04,c,str,ph,7.4,handheld"></textarea><div class="err" id="rd-perr"></div><div class="form-actions"><button class="btn" type="submit">Check and import</button></div></form></div></div>';
+  /* analysis */
+  h += '<div class="card"><h3>Analysis</h3><div class="bar no-print">' + (ui.role === 'inspector' ? '<select data-rd-sel="op">' + OPERATORS.map(function (o) { return '<option value="' + o.id + '"' + (o.id === rd.op ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join('') + '</select>' : '') +
+    '<select data-rd-sel="pm">' + S.params.map(function (p) { return '<option value="' + p.id + '"' + (p.id === rd.pm ? ' selected' : '') + '>' + esc(p.label) + '</option>'; }).join('') + '</select><select data-rd-sel="pt"><option value="">All points</option>' + POINTS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === rd.pt ? ' selected' : '') + '>' + esc(p.code) + '</option>'; }).join('') + '</select><button class="btn alt" type="button" data-rd="export">Export readings</button><button class="btn alt" type="button" data-rd="summary">Export summary</button><button class="btn alt" type="button" data-rd="clear">Remove my readings for this mine</button></div>';
+  if (!mineRows.length) { return h + '<p class="muted">No readings yet for ' + esc(opName(rd.op)) + '. Enter one or import a file above.</p></div>'; }
+  var p = param(rd.pm), lim = pfor(p, rd.op), sel = mineRows.filter(function (r) { return r.pm === rd.pm && (!rd.pt || r.point === rd.pt); }).sort(function (a, b) { return a.t - b.t; });
+  h += '<p class="small muted">' + mineRows.length + ' readings stored for ' + esc(opName(rd.op)) + '.</p>';
+  h += '<table><tr><th>Parameter</th><th>Readings</th><th>Period</th><th>Mean</th><th>Spread (SD)</th><th>Lowest</th><th>Highest</th><th>Latest</th><th>Licence limit</th><th>Over limit</th><th>WHO guideline</th><th>Over WHO</th><th>Trend per day</th></tr>';
+  S.params.forEach(function (q) {
+    var rs = mineRows.filter(function (r) { return r.pm === q.id && (!rd.pt || r.point === rd.pt); }).sort(function (a, b) { return a.t - b.t; }); if (!rs.length) { return; }
+    var v = rs.map(function (r) { return r.v; }), ql = pfor(q, rd.op), over = rs.filter(function (r) { return !within(ql, r.v); }).length, w = WHO[q.id], ow = w ? rs.filter(function (r) { return r.v > w.v; }).length : null, sl = rdSlope(rs);
+    h += '<tr><td>' + esc(q.label) + '</td><td>' + rs.length + '</td><td class="nw">' + fdate(rs[0].t) + ' to ' + fdate(rs[rs.length - 1].t) + '</td><td>' + fmtVal(q, rdMean(v)) + '</td><td>' + rdSd(v).toFixed(q.dec) + '</td><td>' + fmtVal(q, Math.min.apply(null, v)) + '</td><td>' + fmtVal(q, Math.max.apply(null, v)) + '</td><td>' + fmtVal(q, v[v.length - 1]) + '</td><td>' + esc(limitText(ql)) + '</td><td>' + (over ? pill(over + ' of ' + rs.length, 'bad') : pill('None', 'ok')) + '</td><td>' + esc(whoText(q.id)) + '</td><td>' + (ow === null ? '<span class="muted">not applicable</span>' : ow ? pill(ow + ' of ' + rs.length, 'warn') : pill('None', 'ok')) + '</td><td>' + (sl === null ? '<span class="muted">needs 3 readings</span>' : (sl >= 0 ? '+' : '') + sl.toFixed(q.dec + 1)) + '</td></tr>';
+  });
+  h += '</table><p class="small muted mt">WHO values are drinking water guideline values shown as a reference for the downstream stream point, not as a discharge compliance test. ' + esc(WHO_SRC) + '</p>';
+  h += '<h3 class="mt">' + esc(p.label) + ' over time</h3>' + rdChart(sel, p, rd.op);
+  if (sel.length >= 8) {
+    var base = sel.slice(0, Math.min(14, Math.floor(sel.length / 2))), bx = base.map(function (r) { return r.t / DAY; }), by = base.map(function (r) { return r.v; }), mx = rdMean(bx), my = rdMean(by), sxy = 0, sxx = 0;
+    for (var bi = 0; bi < base.length; bi++) { sxy += (bx[bi] - mx) * (by[bi] - my); sxx += (bx[bi] - mx) * (bx[bi] - mx); }
+    var bs = sxx ? sxy / sxx : 0, expect = function (r) { return my + bs * (r.t / DAY - mx); }, resid = base.map(function (r) { return r.v - expect(r); }), sd = Math.sqrt(resid.reduce(function (a, x) { return a + x * x; }, 0) / Math.max(1, base.length - 2)) || 1e-9;
+    var out = sel.slice(base.length).filter(function (r) { return Math.abs(r.v - expect(r)) > 3 * Math.max(sd, 1e-9) && Math.abs(r.v - expect(r)) > 0.5 * (p.dec <= 1 ? 1 : 0.05); });
+    h += '<div class="card mt"><h3>Simple baseline check</h3><p>Baseline line fitted to the first ' + base.length + ' readings (trend ' + (bs >= 0 ? '+' : '') + bs.toFixed(p.dec + 1) + ' per day, spread about the line ' + sd.toFixed(p.dec + 1) + '). ' + out.length + ' later reading(s) sit more than three spreads from where the baseline expects them' + (out.length ? ': ' + out.slice(0, 5).map(function (r) { return fdate(r.t) + ' ' + fmtVal(p, r.v); }).join(', ') : '') + '. This is a plain statistical baseline. The learned baseline is trained later on the paired series.</p></div>';
+  }
+  var pr = rdPairs(rd.op, rd.pm), ps = rdPairStats(pr, rd.pm);
+  h += '<h3 class="mt">Field reading against laboratory result</h3>';
+  if (!ps) { h += '<p class="muted">No pairs yet. A pair is a handheld or probe reading and a laboratory result for the same parameter and point within 24 hours. These pairs are the evidence that the field reading can stand in for the laboratory result.</p>'; }
+  else {
+    h += '<div class="kpis kpis2">' + kpi(ps.n, 'Pairs') + kpi((ps.bias >= 0 ? '+' : '') + ps.bias.toFixed(p.dec + 1), 'Average difference') + kpi(ps.mae.toFixed(p.dec + 1), 'Average absolute error') + kpi(ps.r === null ? 'n/a' : ps.r.toFixed(2), 'Correlation') + kpi(ps.within + '%', 'Within ' + (ps.tol[1] === 'abs' ? ps.tol[0] + ' units' : Math.round(ps.tol[0] * 100) + '%')) + '</div>';
+    h += '<table><tr><th>Date</th><th>Point</th><th>Field</th><th>Laboratory</th><th>Difference</th></tr>' + pr.slice(-10).reverse().map(function (x) { return '<tr><td>' + fdate(x.t) + '</td><td>' + esc(ptName(x.point)) + '</td><td>' + fmtVal(p, x.field) + '</td><td>' + fmtVal(p, x.lab) + '</td><td>' + (x.field - x.lab >= 0 ? '+' : '') + (x.field - x.lab).toFixed(p.dec + 1) + '</td></tr>'; }).join('') + '</table>';
+  }
+  return h + '</div>';
+};
+/* WHO benchmark under the limit register */
+var rdLimits = R.limits;
+R.limits = function () {
+  var h = rdLimits();
+  h += '<div class="card mt"><h3>WHO drinking water guideline values, as a second benchmark</h3><p class="small muted">Shown beside the licence limits for reference at the downstream stream point where communities may use the water. They do not replace licence limits or discharge standards.</p><table><tr><th>Parameter</th><th>Licence or demonstration limit</th><th>WHO guideline value</th></tr>' +
+    S.params.map(function (p) { var w = WHO[p.id]; return '<tr><td>' + esc(p.label) + '</td><td>' + esc(limitText(p)) + '</td><td>' + (w ? esc(w.v + (p.unit ? ' ' + p.unit : '') + ', ' + w.note) : '<span class="muted">No WHO health based value</span>') + '</td></tr>'; }).join('') + '</table><p class="small muted mt">' + esc(WHO_SRC) + '</p></div>';
+  return h;
+};
+/* events */
+document.addEventListener('submit', function (e) {
+  var f = e.target; if (!f || !f.id) { return; }
+  if (f.id === 'rd-manual') {
+    e.preventDefault(); var fd = new FormData(f), op = ui.role === 'operator' ? ui.op : (fd.get('mine') || ui.rd.op), t = rdDate(String(fd.get('when') || '')), rows = [], bad = [];
+    if (t === null) { $('rd-err').textContent = 'Enter a valid date and time.'; return; }
+    ['ph', 'ec', 'turb'].forEach(function (id) { var raw = String(fd.get('v_' + id) || '').trim(); if (!raw) { return; } var v = rdNum(raw); if (isNaN(v) || (id === 'ph' && (v < 0 || v > 14))) { bad.push(param(id).label); } else { rows.push({ t: t, op: op, point: fd.get('point'), pm: id, v: v, src: fd.get('src'), note: '' }); } });
+    var xp = String(fd.get('xp') || ''), xv = String(fd.get('xv') || '').trim(); if (xp && xv) { var v2 = rdNum(xv); if (isNaN(v2)) { bad.push('Another parameter'); } else { rows.push({ t: t, op: op, point: fd.get('point'), pm: xp, v: v2, src: fd.get('src'), note: '' }); } }
+    if (bad.length) { $('rd-err').textContent = 'Check the value for ' + bad.join(', ') + '.'; return; }
+    if (!rows.length) { $('rd-err').textContent = 'Enter at least one value.'; return; }
+    ui.rd.op = op; var res = rdAdd(rows); logAct(currentAccount(), op, 'Entered ' + res.added + ' reading(s) in My readings', now()); save(); render(); flash(res.added + ' reading(s) saved' + (res.dup ? ', ' + res.dup + ' already stored' : '') + '.'); return;
+  }
+  if (f.id === 'rd-paste') { e.preventDefault(); rdImport(new FormData(f).get('csv'), 'rd-perr'); }
+});
+function rdImport(text, errId) {
+  var res = rdParse(text, ui.role === 'operator' ? ui.op : null), el = $(errId);
+  if (!res.rows.length) { if (el) { el.textContent = (res.errors.slice(0, 6).join(' ') || 'No valid rows found.'); } return; }
+  var a = rdAdd(res.rows); if (res.rows[0]) { ui.rd.op = res.rows[0].op; }
+  logAct(currentAccount(), ui.rd.op, 'Imported ' + a.added + ' reading(s) in My readings', now()); save(); render();
+  flash(a.added + ' reading(s) imported' + (a.dup ? ', ' + a.dup + ' already stored' : '') + (res.errors.length ? ', ' + res.errors.length + ' row(s) skipped: ' + res.errors.slice(0, 3).join('; ') : '') + '.');
+}
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t) { return; }
+  if (t.id === 'rd-file' && t.files && t.files[0]) { var fr = new FileReader(); fr.onload = function () { rdImport(fr.result, 'rd-perr'); }; fr.readAsText(t.files[0]); t.value = ''; return; }
+  var k = t.getAttribute && t.getAttribute('data-rd-sel'); if (k) { ui.rd[k] = t.value; render(); }
+});
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('[data-rd]') : null; if (!b) { return; }
+  var k = b.getAttribute('data-rd'), rd = ui.rd, rows = rdStore().filter(function (r) { return r.op === rd.op; });
+  if (k === 'template') { download('clearstream-readings-template.csv', 'date,mine,point,parameter,value,source,note\n2027-01-04,c,str,ph,7.4,handheld,daily reading\n2027-01-04,c,str,ec,820,handheld,\n2027-01-04,c,str,ph,7.5,laboratory,fortnightly sample\n', 'text/csv'); return; }
+  if (k === 'export') { download('clearstream-readings-' + rd.op + '.csv', 'date,mine,point,parameter,value,source,note\n' + rows.sort(function (a, b) { return a.t - b.t; }).map(function (r) { return [isoLocal(r.t), r.op, r.point, r.pm, r.v, r.src, r.note].map(csvCell).join(','); }).join('\n') + '\n', 'text/csv'); return; }
+  if (k === 'summary') {
+    var out = ['parameter,point filter,readings,mean,sd,min,max,licence limit,over limit,WHO guideline,over WHO'];
+    S.params.forEach(function (q) { var rs = rows.filter(function (r) { return r.pm === q.id && (!rd.pt || r.point === rd.pt); }); if (!rs.length) { return; } var v = rs.map(function (r) { return r.v; }), ql = pfor(q, rd.op), w = WHO[q.id]; out.push([q.label, rd.pt || 'all', rs.length, rdMean(v).toFixed(4), rdSd(v).toFixed(4), Math.min.apply(null, v), Math.max.apply(null, v), limitText(ql), rs.filter(function (r) { return !within(ql, r.v); }).length, w ? w.v : '', w ? rs.filter(function (r) { return r.v > w.v; }).length : ''].map(csvCell).join(',')); });
+    download('clearstream-summary-' + rd.op + '.csv', out.join('\n') + '\n', 'text/csv'); return;
+  }
+  if (k === 'clear') { if (rows.length && window.confirm('Remove ' + rows.length + ' stored readings for ' + opName(rd.op) + '? This cannot be undone.')) { S.readings = rdStore().filter(function (r) { return r.op !== rd.op; }); save(); render(); flash('Readings removed.'); } }
+});
+
+/* ---------------- impact dashboard, community alert design, model card and evidence pack ---------------- */
+function median(a) { if (!a.length) { return null; } var s = a.slice().sort(function (x, y) { return x - y; }), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function hoursText(ms) { if (ms === null) { return 'None yet'; } var h = ms / 3600000; return h < 48 ? h.toFixed(1) + ' hours' : (h / 24).toFixed(1) + ' days'; }
+function impactNumbers(ops) {
+  var items = S.items.filter(function (it) { return ops.indexOf(it.op) >= 0; }), closed = items.filter(function (it) { return it.closedAt; });
+  var resp = closed.map(function (it) { return it.closedAt - it.t; }), ack = items.filter(function (it) { return it.ackAt; }).map(function (it) { return it.ackAt - it.t; });
+  var warn = items.filter(function (it) { return it.level === 'Early warning'; }).length, breach = items.filter(function (it) { return it.level === 'Limit breach'; }).length;
+  var cmp = S.complaints.filter(function (c) { return !c.op || ops.indexOf(c.op) >= 0; }), rd = rdStore().filter(function (r) { return ops.indexOf(r.op) >= 0; });
+  var pts = 0, live = 0; ops.forEach(function (id) { POINTS.forEach(function (pt) { pt.live.forEach(function (pm) { pts++; if (liveFeed(id, pt.id, pm)) { live++; } }); }); });
+  var nres = S.results.filter(function (r) { return ops.indexOf(r.op) >= 0; }).length, sc = 0; ops.forEach(function (id) { sc += score(id); });
+  var catch_ = Object.keys(catchmentsOf(ops)).length, res = 0, climateAlerts = 0; ops.forEach(function (id) { res += resilienceOf(id); if (climateRule(id).level === 'alert') { climateAlerts++; } });
+  return { mines: ops.length, catchments: catch_, points: pts, live: live, results: nres, readings: rd.length, items: items.length, warn: warn, breach: breach, warnShare: items.length ? Math.round(100 * warn / (warn + breach || 1)) : 0, resp: median(resp), ack: median(ack), complaints: cmp.length, resolved: cmp.filter(function (c) { return c.status === 'Resolved'; }).length, within: ops.length ? sc / ops.length : 100, resilience: ops.length ? Math.round(res / ops.length) : 0, climateAlerts: climateAlerts };
+}
+function bars(rows, max) {
+  return '<div class="bars">' + rows.map(function (r) { var w = max ? Math.round(100 * r[1] / max) : 0; return '<div class="barrow"><span class="barlab">' + esc(r[0]) + '</span><span class="bartrack"><span class="barfill" style="width:' + w + '%;background:' + (r[2] || '#1a7f9c') + '"></span></span><span class="barnum">' + esc(r[3] !== undefined ? r[3] : r[1]) + '</span></div>'; }).join('') + '</div>';
+}
+R.impact = function () {
+  var ops = scopeOps(), n = impactNumbers(ops), h = '<h2 class="page">Impact dashboard</h2><p class="lead">What ClearStream is doing, counted from the records and readings in this browser. Demonstration records are included until real readings are entered, so read each figure as an example of what the platform measures.</p>';
+  h += '<div class="kpis">' + kpi(n.mines, 'Mines monitored') + kpi(n.catchments, 'River catchments') + kpi(n.live + ' of ' + n.points, 'Live sensor feeds') + kpi(n.within.toFixed(1) + '%', 'Readings within limits') + kpi(n.resilience, 'Resilience score') + '</div>';
+  h += '<div class="two"><div class="card"><h3>Warning before breach</h3>' + bars([['Early warnings', n.warn, '#b26a00'], ['Limit breaches', n.breach, '#c62828']], Math.max(n.warn, n.breach, 1)) + '<p class="small muted">Early warnings are raised while a reading is still inside its limit. A higher share of warnings than breaches means problems are caught earlier.</p></div>';
+  h += '<div class="card"><h3>Response times</h3><div class="kpis kpis2">' + kpi(hoursText(n.ack), 'Median time to acknowledge') + kpi(hoursText(n.resp), 'Median time to close') + '</div><p class="small muted">Measured from the time an alert is raised, using the acknowledgement and closing times recorded on each item.</p></div></div>';
+  h += '<div class="two"><div class="card"><h3>Evidence collected</h3>' + bars([['Laboratory results', n.results, '#7b3fa0'], ['Entered or imported readings', n.readings, '#1a7f9c'], ['Items tracked', n.items, '#4C9F38']], Math.max(n.results, n.readings, n.items, 1)) + '</div>';
+  h += '<div class="card"><h3>Communities and climate</h3><div class="kpis kpis2">' + kpi(n.complaints, 'Community concerns, ' + n.resolved + ' resolved') + kpi(n.climateAlerts, 'Open climate alerts', n.climateAlerts > 0) + '</div><p class="small muted">Climate alerts come from the rainfall linked alert rule. Rainfall source: ' + esc(rainSource(ops[0])) + '.</p></div></div>';
+  h += '<div class="card"><h3>Goals this supports</h3><div class="sdg-chips">' + SDGS.filter(function (g) { return !g.project; }).map(function (g) { return '<span style="background:' + g.col + ';color:#fff">SDG ' + g.n + '</span>'; }).join('') + '</div><p class="small muted">Counts support reporting toward these goals and are not a certified SDG assessment.</p></div>';
+  return h;
+};
+/* community alert design */
+var ALERT_TEXT = {
+  watch: 'ClearStream WATCH: heavy rain is expected near {mine}. River water may change. Boil or treat water and wait for updates.',
+  alert: 'ClearStream ALERT: river water near {mine} may be unsafe. Do not drink or use it for crops or animals until ZEMA says it is safe.',
+  clear: 'ClearStream CLEAR: river water tests near {mine} are within limits. Normal use can continue.'
+};
+R.alerts = function () {
+  var ops = scopeOps(), h = '<h2 class="page">Community alerts, design</h2><div class="note"><b>Design only.</b> This screen shows what communities would receive. No message is sent from this prototype. Sending by SMS, USSD or radio, and the translations, are tasks for the funded stage with the university and innovation hubs.</div>';
+  h += '<p class="lead">Alerts reach people who use river water by short message, by a menu on any phone (USSD), and by community radio and health workers. Each message states what to do and who decides when it is safe.</p>';
+  h += '<div class="card"><h3>Message preview for each mine</h3><table><tr><th>Mine</th><th>Level now</th><th>English message</th><th>Characters</th></tr>';
+  ops.forEach(function (id) {
+    var c = climateRule(id), st = opStatus(id), lv = c.level === 'alert' || st === 'bad' ? 'alert' : (c.level === 'watch' || st === 'warn' ? 'watch' : 'clear'), msg = ALERT_TEXT[lv].replace('{mine}', opById(id).town);
+    h += '<tr><td>' + esc(opName(id)) + '</td><td>' + (lv === 'alert' ? pill('Alert', 'bad') : lv === 'watch' ? pill('Watch', 'warn') : pill('Clear', 'ok')) + '</td><td>' + esc(msg) + '</td><td>' + msg.length + (msg.length > 160 ? ' (two messages)' : ' of 160') + '</td></tr>';
+  });
+  h += '</table></div><div class="two"><div class="card"><h3>USSD menu (draft)</h3><pre class="ussd">*123# ClearStream\n1 River water status near me\n2 Report a pollution concern\n3 Alerts in my language\n   1 English\n   2 Bemba\n   3 Nyanja\n0 Exit</pre><p class="small muted">The short code is a placeholder. A real code needs a mobile operator agreement.</p></div>';
+  h += '<div class="card"><h3>Languages</h3><table><tr><th>Language</th><th>Status</th></tr><tr><td>English</td><td>' + pill('Drafted above', 'ok') + '</td></tr><tr><td>Bemba</td><td>' + pill('Translation to be supplied', 'warn') + '</td></tr><tr><td>Nyanja</td><td>' + pill('Translation to be supplied', 'warn') + '</td></tr></table><p class="small muted">Translations will be written and tested with community members through the Living Lab hubs, and checked by native speakers, before any message is sent.</p></div></div>';
+  return h;
+};
+/* model card and evidence pack */
+function modelCardRows() {
+  return [
+    ['Surrogate estimates', 'Estimates copper, manganese and sulphate from conductivity, pH and turbidity', 'Fixed demonstration coefficients, not trained on Zambian data', 'To be trained and tested on paired probe and laboratory data from the pilot station'],
+    ['Trend forecast', 'Looks ahead a few minutes from the last 20 readings to warn before a limit is crossed', 'Straight line trend on simulated readings', 'To be tested against real series and its false alarm rate reported'],
+    ['Sensor fault checks', 'Flags a stuck probe, an isolated spike and drift against a field or laboratory value', 'Rule based checks', 'To be tuned on real probe faults'],
+    ['Rainfall linked alert rule', 'Raises a climate alert when heavy rain meets low dam freeboard or an open warning', 'Rule with stated thresholds, demonstration or live rainfall', 'To be checked against past storm events with ZEMA'],
+    ['Baseline check', 'Flags readings more than three spreads from an early baseline', 'Plain statistics on the readings you enter', 'Replaced by a learned baseline on the paired series']
+  ];
+}
+function evidenceHtml(ops) {
+  var n = impactNumbers(ops), op = ui.rd && ops.indexOf(ui.rd.op) >= 0 ? ui.rd.op : ops[0], rows = rdStore().filter(function (r) { return r.op === op; }), t = '<h1>ClearStream evidence pack</h1><p>Generated ' + esc(ftime(now())) + ' for ' + esc(ops.map(opName).join(', ')) + '. Readings below are those stored in this browser. Demonstration records are labelled.</p>';
+  t += '<h2>Platform figures</h2><ul><li>Mines: ' + n.mines + ', catchments: ' + n.catchments + '</li><li>Readings within limits: ' + n.within.toFixed(1) + '%</li><li>Early warnings: ' + n.warn + ', limit breaches: ' + n.breach + '</li><li>Median time to close: ' + esc(hoursText(n.resp)) + '</li><li>Entered or imported readings: ' + n.readings + '</li><li>Resilience score: ' + n.resilience + ' of 100</li></ul>';
+  t += '<h2>Model card</h2><table border="1" cellpadding="4"><tr><th>Model</th><th>What it does</th><th>How it works now</th><th>Needed for TRL 7</th></tr>' + modelCardRows().map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  t += '<h2>Readings and field against laboratory</h2>';
+  var any = false; ['ph', 'ec', 'turb'].forEach(function (pm) { var ps = rdPairStats(rdPairs(op, pm), pm), p = param(pm); if (ps) { any = true; t += '<p>' + esc(p.label) + ': ' + ps.n + ' pairs, average difference ' + ps.bias.toFixed(p.dec + 1) + ', average absolute error ' + ps.mae.toFixed(p.dec + 1) + ', within tolerance ' + ps.within + '%.</p>'; } });
+  if (!any) { t += '<p>' + rows.length + ' readings stored, no field and laboratory pairs yet.</p>'; }
+  t += '<h2>Limits and WHO benchmark</h2><table border="1" cellpadding="4"><tr><th>Parameter</th><th>Limit</th><th>WHO guideline value</th></tr>' + S.params.map(function (p) { var w = WHO[p.id]; return '<tr><td>' + esc(p.label) + '</td><td>' + esc(limitText(p)) + '</td><td>' + (w ? esc(w.v + ', ' + w.note) : 'No WHO health based value') + '</td></tr>'; }).join('') + '</table><p>' + esc(WHO_SRC) + '</p>';
+  t += '<h2>Sustainable Development Goals</h2><p>Supports reporting toward SDG 6, 3, 12, 13, 15 and 9. This is not a certified assessment.</p><p>Software licence Apache 2.0, data and documents CC BY 4.0. Copyright holder Verdaia Consulting Ltd.</p>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>ClearStream evidence pack</title><style>body{font-family:Arial,sans-serif;max-width:860px;margin:24px auto;line-height:1.4}table{border-collapse:collapse;width:100%}td,th{vertical-align:top;font-size:13px}</style></head><body>' + t + '</body></html>';
+}
+R.modelcard = function () {
+  var h = '<h2 class="page">Model card and evidence pack</h2><p class="lead">What each AI or rule based component does, what it was built on and what is still needed. ClearStream outputs are indicative and never replace a ZEMA decision. A person always reviews an alert before any action.</p>';
+  h += '<div class="card"><table><tr><th>Component</th><th>What it does</th><th>How it works now</th><th>Needed next</th></tr>' + modelCardRows().map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td></tr>'; }).join('') + '</table></div>';
+  h += '<div class="card mt"><h3>Intended use and limits</h3><ul><li>Intended use: early warning and record keeping for mining effluent and tailings at licensed sites, used by operators and ZEMA inspectors.</li><li>Not for: legal compliance decisions, drinking water safety certification or automatic enforcement.</li><li>Data: readings you enter or import stay in this browser. Real data must not include personal details.</li><li>Known limits: components marked demonstration use fixed settings and have not been validated on Zambian data.</li></ul></div>';
+  h += '<div class="card mt"><h3>Evidence pack</h3><p class="small muted">Downloads one page with the figures on the impact dashboard, this model card, field against laboratory results and the WHO benchmark. Open it in a browser and print to PDF.</p><div class="bar no-print"><button class="btn" type="button" data-evidence="1">Download evidence pack</button></div></div>';
+  return h;
+};
+document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-evidence]') : null; if (b) { download('clearstream-evidence-pack.html', evidenceHtml(scopeOps()), 'text/html'); } });
 
 /* ---------------- start ---------------- */
 function start(fresh) {

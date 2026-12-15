@@ -1,1 +1,18 @@
+ClearStream
+Copyright 2026 Verdaia Consulting Ltd
 
+ClearStream is developed by Verdaia Consulting Ltd, in collaboration with the
+University of Zambia, School of Engineering, Department of Civil and
+Environmental Engineering.
+
+The source code in this repository is licensed under the Apache License,
+Version 2.0 (see the file LICENSE). Data and documents are licensed under the
+Creative Commons Attribution 4.0 International licence (see DATA-LICENCE.md).
+
+All limits, accounts, readings and model coefficients in this version are
+demonstration values. The hosted ClearStream service, its device keys and its
+server settings are not part of this repository.
+
+The logos of Verdaia Consulting Ltd and the University of Zambia in the assets
+folder are not licensed for reuse and are used only to identify the collaborating
+institutions.
