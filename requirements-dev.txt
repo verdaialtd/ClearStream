@@ -1,0 +1,2 @@
+# Only needed for the browser tests in tests/. The prototype and the backend need no packages.
+playwright>=1.45

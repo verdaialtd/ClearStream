@@ -1,5 +1,7 @@
 # ClearStream, Zambia
 
+> **ClearStream public demonstration, prepared for the RICH Hub Climate AI Innovation expression of interest (EOI).** Live demo: https://verdaialtd.github.io/ClearStreamRICH2027/ . Demo logins and a reviewer test script are in `DEMO-LOGIN.md`. All data are dummy demonstration values. The full source repository is private and is shared with reviewers on request.
+
 Prototype version 0.2.1, November 2026.
 
 Developed by Verdaia Consulting Ltd, in collaboration with the University of Zambia, School of Engineering, Department of Civil and Environmental Engineering.
@@ -13,6 +15,8 @@ The live river strip, the inspector map, status rings, the alert ticker, the day
 The Climate risk screen (rainfall linked alert rule, climate risk index, catchment resilience score) is in `src/climate.js`. The My readings screen (type, paste or upload real readings, analysis, field against laboratory pairs, WHO drinking water guideline benchmark) is in `src/readings.js`. Both are tested in `tests/test_climate.py`. Readings stay in the browser until the backend is connected.
 
 The Impact dashboard, Community alerts design, and Model card and evidence pack (with a downloadable evidence page) are in `src/impact.js`. A switch on the Climate risk screen can use live rainfall from Open-Meteo when online.
+
+The Inspection priority (ZEMA view), Dam freeboard forecast, Acknowledgement timers, Monthly return export, Open data and API, and Public river page screens are in `src/more.js`, tested in `tests/test_more.py`. The public page also opens on its own at the address ending `#public`. The backend adds a read only open sensor API shaped like OGC SensorThings at `/api/v1` (Things, Datastreams, Observations), described in `backend/README.md`. `manifest.webmanifest`, `sw.js` and the two icon files make the app installable on a phone and available without signal. The satellite turbidity check is a design only and nothing is connected.
 
 ## Licence
 
@@ -96,7 +100,7 @@ If you change the shape of the stored data, change `storageKey` in `CONFIG` so b
 
 1. Create a repository (for example `clearstream`) and upload everything in this folder.
 2. In the repository, open Settings, then Pages. Under Source choose Deploy from a branch, branch `main`, folder `/ (root)`, and save.
-3. After about two minutes the prototype is live at `https://<your-account>.github.io/clearstream/`.
+3. After about two minutes the prototype is live at `https://<your-account>.github.io/<repository-name>/ (the public demonstration uses https://verdaialtd.github.io/ClearStreamRICH2027/)`.
 4. To update, upload the new `index.html` (and changed `src/` files) and commit.
 
 The workflow in `.github/workflows/checks.yml` runs every test on each push and shows a red cross if something breaks.

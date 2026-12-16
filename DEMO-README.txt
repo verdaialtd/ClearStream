@@ -1,6 +1,7 @@
 CLEARSTREAM DEMONSTRATION READ ME
+Public demonstration for the RICH Hub Climate AI Innovation expression of interest (EOI). Dummy data only.
 
-Live demonstration: https://verdaialtd.github.io/clearstream/
+Live demonstration: https://verdaialtd.github.io/ClearStreamRICH2027/
 Offline: open index.html from this folder in Chrome, Edge or Firefox.
 
 DEMO LOGIN DETAILS

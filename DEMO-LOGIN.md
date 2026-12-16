@@ -2,7 +2,7 @@
 
 These accounts exist only in the demonstration version of ClearStream. All data, limits and readings are demonstration values. Do not enter real personal or operator data.
 
-Open the live demonstration at https://verdaialtd.github.io/clearstream/ or open `index.html` from this repository in Chrome, Edge or Firefox.
+Open the live demonstration at https://verdaialtd.github.io/ClearStreamRICH2027/ or open `index.html` from this repository (public demonstration for the RICH Hub Climate AI Innovation EOI) in Chrome, Edge or Firefox.
 
 All accounts use the password `Demo!2026x`.
 
