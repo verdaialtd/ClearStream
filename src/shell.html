@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearStream, Zambia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4d2b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/*STYLE*/
+#flash { display: none; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c2630; color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 20; max-width: 90%; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1><svg width="34" height="34" viewBox="0 0 200 200" aria-hidden="true" style="vertical-align:middle;margin-right:10px"><path d="M30 76 q35 -36 70 0 t70 0" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M30 106 q35 -36 70 0 t70 0" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity="0.85"/><path d="M30 136 q35 -36 70 0 t70 0" fill="none" stroke="#c9a227" stroke-width="14" stroke-linecap="round"/></svg>ClearStream, Zambia</h1>
+    <div class="sub">Prototype v0.2.1 by Verdaia Consulting Ltd, in collaboration with the University of Zambia, School of Engineering, Department of Civil and Environmental Engineering. Demonstration data only</div>
+  </div>
+  <div class="hdr-right">
+    <span id="signed-in" style="display:none">
+      <span id="focus-wrap"><select id="focus" aria-label="Focus on mine"></select></span>
+      <span class="badge" id="who"></span>
+      <button class="badge link" id="data-btn">Data and export</button>
+      <button class="badge link" id="tour-btn">Take a tour</button>
+      <button class="badge link" id="signout-btn">Sign out</button>
+    </span>
+    <span id="signed-out"><button class="badge link" data-auth="public">Public compliance status</button> <button class="badge link" data-auth="concern">Report a pollution concern</button></span>
+    <button class="badge link" id="theme-btn" aria-label="Switch between day and night view">Night view</button>
+    <span class="badge" id="clock"></span>
+  </div>
+</header>
+<div id="river" class="river no-print" style="display:none" aria-label="Live river strip"></div>
+<nav id="tabs"></nav>
+<main>
+  <div id="storage-note"></div>
+  <div id="main"></div>
+</main>
+<footer class="credit">
+  <img id="logo-verdaia" src="data:image/png;base64,/*VERDAIA*/" alt="Verdaia Consulting Ltd logo">
+  <img id="logo-unza" src="data:image/png;base64,/*UNZA*/" alt="University of Zambia logo">
+  <div class="txt">Developed by Verdaia Consulting Ltd, in collaboration with the University of Zambia, School of Engineering, Department of Civil and Environmental Engineering. Prototype for demonstration and discussion. Demonstration limits only: real use needs the licence conditions and current ZEMA standards.</div>
+</footer>
+<div class="modal-bg" id="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h3 id="modal-title"></h3><div id="modal-body"></div></div></div>
+<div id="flash" role="status"></div>
+<script>
+/*DATA*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
